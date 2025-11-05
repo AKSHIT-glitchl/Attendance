@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AttendanceHub - WorkForce Employee Portal</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><defs><linearGradient id='grad' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:%2300d9ff;stop-opacity:1' /><stop offset='100%' style='stop-color:%230052cc;stop-opacity:1' /></linearGradient></defs><rect fill='url(%23grad)' width='120' height='120' rx='25'/><path d='M30 60 Q30 40 50 40 Q70 40 70 60 Q70 80 50 80 Q30 80 30 60' fill='white' opacity='0.95'/><circle cx='45' cy='55' r='4' fill='%230052cc'/><circle cx='55' cy='55' r='4' fill='%230052cc'/><path d='M45 65 Q50 70 55 65' stroke='%230052cc' stroke-width='2' fill='none' stroke-linecap='round'/><path d='M60 45 L75 45 L75 75 Q75 80 70 80 L60 80 Z' fill='%2300d9ff' opacity='0.8'/><circle cx='85' cy='50' r='8' fill='white' opacity='0.7'/></svg>"
+  />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary: #0052cc;
+      --secondary: #00d9ff;
+      --accent: #ff6b6b;
+      --dark: #0a0e17;
+      --darker: #050709;
+      --light: #f5f7fa;
+      --success: #2ecc71;
+      --warning: #f39c12;
+    }
+    
+    body {
+      font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 50%, #0b0f1a 100%);
+      min-height: 100vh;
+      color: #333;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(0, 210, 255, 0.1) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(0, 82, 204, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    @keyframes glow { 0%, 100% { box-shadow: 0 0 20px rgba(0, 210, 255, 0.3); } 50% { box-shadow: 0 0 40px rgba(0, 210, 255, 0.6); } }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    
+    nav {
+      background: rgba(10, 14, 23, 0.96);
+      backdrop-filter: blur(25px);
+      padding: 20px 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid rgba(0, 210, 255, 0.25);
+      animation: fadeInDown 0.8s ease-out;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+    }
+    
+    nav .logo {
+      font-size: 2em;
+      font-weight: 950;
+      background: linear-gradient(135deg, var(--secondary) 0%, #00ffff 100%);
+      color: transparent;
+      background-clip: text;
+      -webkit-background-clip: text;
+      letter-spacing: -1px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    
+    nav .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 950;
+      color: white;
+      font-size: 1.4em;
+      box-shadow: 0 5px 20px rgba(0, 210, 255, 0.3);
+    }
+    
+    nav .nav-company {
+      color: #a0a0a0;
+      font-size: 0.88em;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-left: 18px;
+      padding-left: 18px;
+      border-left: 1px solid rgba(0, 210, 255, 0.4);
+    }
+    
+    nav .nav-links {
+      display: flex;
+      gap: 45px;
+      align-items: center;
+    }
+    
+    nav .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.08em;
+      transition: all 0.3s ease;
+      position: relative;
+      padding: 10px 0;
+      letter-spacing: 0.3px;
+    }
+    
+    nav .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--secondary) 0%, var(--primary) 100%);
+      transition: width 0.3s ease;
+    }
+    
+    nav .nav-links a:hover {
+      color: var(--secondary);
+    }
+    
+    nav .nav-links a:hover::after {
+      width: 100%;
+    }
+    
+    .logout-btn {
+      background: linear-gradient(135deg, var(--accent) 0%, #ff5252 100%);
+      color: white;
+      padding: 12px 28px;
+      border-radius: 35px;
+      font-weight: 800;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+    
+    .logout-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 18px 40px rgba(255, 107, 107, 0.5);
+    }
+    
+    .hero {
+      text-align: center;
+      color: white;
+      padding: 180px 30px 130px;
+      animation: fadeInUp 1.2s ease-out;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(0, 210, 255, 0.12) 0%, transparent 70%);
+      z-index: -1;
+      animation: pulse 4s ease-in-out infinite;
+    }
+    
+    .hero h1 {
+      font-size: 4.8em;
+      margin-bottom: 20px;
+      font-weight: 1000;
+      background: linear-gradient(135deg, white 0%, var(--secondary) 50%, #00ffff 100%);
+      color: transparent;
+      background-clip: text;
+      -webkit-background-clip: text;
+      letter-spacing: -2px;
+      line-height: 1.15;
+    }
+    
+    .hero .subtitle {
+      font-size: 1.35em;
+      color: #d0d0d0;
+      margin-bottom: 15px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+    
+    .hero p {
+      font-size: 1.45em;
+      margin-bottom: 65px;
+      opacity: 0.95;
+      line-height: 1.85;
+      max-width: 850px;
+      margin-left: auto;
+      margin-right: auto;
+      font-weight: 500;
+    }
+    
+    .hero-buttons {
+      display: flex;
+      gap: 30px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeInUp 1s ease-out 0.5s both;
+    }
+    
+    .btn {
+      padding: 18px 55px;
+      border: none;
+      border-radius: 60px;
+      font-size: 1.18em;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 1.2px;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s ease, height 0.6s ease;
+      z-index: 0;
+    }
+    
+    .btn:hover::before {
+      width: 400px;
+      height: 400px;
+    }
+    
+    .btn > * {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--secondary) 0%, #00ffff 100%);
+      color: var(--dark);
+      box-shadow: 0 18px 50px rgba(0, 210, 255, 0.4);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 28px 70px rgba(0, 210, 255, 0.7);
+    }
+    
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 3px solid var(--secondary);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 40px rgba(0, 210, 255, 0.2);
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(0, 210, 255, 0.2);
+      transform: translateY(-6px);
+      box-shadow: 0 25px 60px rgba(0, 210, 255, 0.35);
+    }
+    
+    .features-section {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 120px 30px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .section-title {
+      text-align: center;
+      color: white;
+      font-size: 3.3em;
+      margin-bottom: 100px;
+      font-weight: 1000;
+      letter-spacing: -1.5px;
+    }
+    
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 45px;
+    }
+    
+    .feature-card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(35px);
+      padding: 55px 45px;
+      border-radius: 30px;
+      border: 1px solid rgba(0, 210, 255, 0.3);
+      text-align: center;
+      color: white;
+      transition: all 0.5s ease;
+      animation: fadeInUp 0.9s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.15) 0%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    
+    .feature-card:nth-child(1) { animation-delay: 0.2s; }
+    .feature-card:nth-child(2) { animation-delay: 0.35s; }
+    .feature-card:nth-child(3) { animation-delay: 0.5s; }
+    .feature-card:nth-child(4) { animation-delay: 0.65s; }
+    
+    .feature-card:hover {
+      transform: translateY(-25px);
+      background: rgba(0, 210, 255, 0.15);
+      border-color: rgba(0, 210, 255, 1);
+      box-shadow: 0 40px 100px rgba(0, 210, 255, 0.3);
+    }
+    
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+    
+    .feature-icon {
+      font-size: 5em;
+      margin-bottom: 30px;
+      background: linear-gradient(135deg, var(--secondary) 0%, #00ffff 100%);
+      color: transparent;
+      background-clip: text;
+      -webkit-background-clip: text;
+      animation: float 3.5s ease-in-out infinite;
+    }
+    
+    .feature-card h3 {
+      font-size: 1.75em;
+      margin-bottom: 20px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+    
+    .feature-card p {
+      font-size: 1.1em;
+      line-height: 1.8;
+      opacity: 0.92;
+      font-weight: 500;
+    }
+    
+    .container {
+      max-width: 1600px;
+      margin: 60px auto;
+      padding: 30px 20px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .card {
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 32px;
+      padding: 60px;
+      box-shadow: 0 35px 100px rgba(0, 0, 0, 0.4);
+      margin-bottom: 40px;
+      animation: fadeInUp 0.8s ease-out;
+      border: 1px solid rgba(0, 210, 255, 0.12);
+    }
+    
+    .login-container {
+      max-width: 600px;
+      margin: 140px auto 60px;
+      animation: fadeInUp 1s ease-out;
+    }
+    
+    .login-card {
+      background: rgba(255, 255, 255, 0.99);
+      backdrop-filter: blur(30px);
+      padding: 80px 65px;
+      border-radius: 35px;
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(0, 210, 255, 0.15);
+    }
+    
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 550px;
+      height: 550px;
+      background: linear-gradient(135deg, var(--secondary) 0%, rgba(0, 210, 255, 0.1) 100%);
+      border-radius: 50%;
+      z-index: 0;
+      animation: float 7s ease-in-out infinite;
+    }
+    
+    .login-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .login-card h2 {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: transparent;
+      background-clip: text;
+      -webkit-background-clip: text;
+      margin-bottom: 45px;
+      text-align: center;
+      font-size: 2.6em;
+      font-weight: 1000;
+      letter-spacing: 0.8px;
+    }
+    
+    .form-group {
+      margin-bottom: 35px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 14px;
+      color: #333;
+      font-weight: 800;
+      font-size: 1.15em;
+      letter-spacing: 0.3px;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 18px 22px;
+      border: 2.5px solid #e0e0e0;
+      border-radius: 16px;
+      font-size: 1.08em;
+      transition: all 0.35s ease;
+      background: #f8f9fa;
+      font-weight: 650;
+      letter-spacing: 0.3px;
+    }
+    
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 6px rgba(0, 82, 204, 0.12);
+    }
+    
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 55px;
+      flex-wrap: wrap;
+      gap: 35px;
+    }
+    
+    .dashboard-header h2 {
+      color: var(--primary);
+      font-size: 2.7em;
+      font-weight: 1000;
+      letter-spacing: -0.5px;
+    }
+    
+    .dashboard-header p {
+      color: #666;
+      font-size: 1.15em;
+      font-weight: 650;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 35px;
+      margin-bottom: 60px;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 50px 40px;
+      border-radius: 28px;
+      text-align: center;
+      box-shadow: 0 25px 70px rgba(0, 82, 204, 0.4);
+      transition: all 0.5s ease;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 350px;
+      height: 350px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transition: all 0.5s ease;
+    }
+    
+    .stat-card:hover::before {
+      top: -25%;
+      right: -25%;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-15px);
+      box-shadow: 0 40px 100px rgba(0, 82, 204, 0.6);
+    }
+    
+    .stat-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .stat-card h3 {
+      font-size: 3.5em;
+      margin-bottom: 15px;
+      font-weight: 1000;
+      letter-spacing: -1px;
+    }
+    
+    .stat-card p {
+      font-size: 1.2em;
+      opacity: 0.98;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 26px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.25);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+    
+    thead {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+    }
+    
+    th {
+      padding: 28px 22px;
+      text-align: left;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      font-size: 1.08em;
+    }
+    
+    td {
+      padding: 22px 22px;
+      border-bottom: 1px solid #f2f2f2;
+      font-weight: 650;
+    }
+    
+    tbody tr {
+      transition: all 0.4s ease;
+    }
+    
+    tbody tr:hover {
+      background: #f8f9ff;
+      box-shadow: 0 5px 25px rgba(0, 82, 204, 0.12);
+    }
+    
+    .badge {
+      padding: 10px 22px;
+      border-radius: 35px;
+      font-size: 1em;
+      font-weight: 800;
+      display: inline-block;
+      letter-spacing: 0.6px;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    
+    .badge-present {
+      background: linear-gradient(135deg, var(--success) 0%, #27ae60 100%);
+      color: white;
+      box-shadow: 0 8px 25px rgba(46, 204, 113, 0.35);
+    }
+    
+    .badge-paid {
+      background: linear-gradient(135deg, var(--success) 0%, #27ae60 100%);
+      color: white;
+      box-shadow: 0 8px 25px rgba(46, 204, 113, 0.35);
+    }
+    
+    .badge-pending {
+      background: linear-gradient(135deg, var(--warning) 0%, #e67e22 100%);
+      color: white;
+      box-shadow: 0 8px 25px rgba(243, 156, 18, 0.35);
+    }
+    
+    .attendance-form {
+      max-width: 750px;
+      margin: 0 auto;
+    }
+    
+    .location-display {
+      background: linear-gradient(135deg, #f8f9fa 0%, #f0f0f5 100%);
+      padding: 40px 35px;
+      border-radius: 24px;
+      margin: 40px 0;
+      border: 3px solid var(--primary);
+      box-shadow: 0 12px 40px rgba(0, 82, 204, 0.18);
+      animation: glow 3.5s ease-in-out infinite;
+    }
+    
+    .location-label {
+      color: var(--primary);
+      font-weight: 900;
+      margin-bottom: 16px;
+      display: block;
+      font-size: 1.2em;
+      letter-spacing: 0.6px;
+    }
+    
+    .location-value {
+      color: #333;
+      font-size: 1.25em;
+      font-weight: 800;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 0.9px;
+    }
+    
+    .status-message {
+      padding: 24px;
+      border-radius: 20px;
+      margin: 32px 0;
+      text-align: center;
+      font-weight: 800;
+      display: none;
+      animation: fadeInUp 0.6s ease-out;
+      font-size: 1.15em;
+      letter-spacing: 0.5px;
+    }
+    
+    .status-success {
+      background: linear-gradient(135deg, rgba(46, 204, 113, 0.14) 0%, rgba(39, 174, 96, 0.14) 100%);
+      color: var(--success);
+      border: 2.5px solid var(--success);
+    }
+    
+    .status-error {
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.14) 0%, rgba(255, 107, 107, 0.14) 100%);
+      color: var(--accent);
+      border: 2.5px solid var(--accent);
+    }
+    
+    .receipt {
+      max-width: 950px;
+      margin: 0 auto;
+      background: white;
+      padding: 80px;
+      border: 5px dashed var(--primary);
+      border-radius: 35px;
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.4);
+      position: relative;
+      animation: fadeInUp 0.8s ease-out;
+    }
+    
+    .receipt::before,
+    .receipt::after {
+      content: '';
+      position: absolute;
+      left: 60px;
+      width: 35px;
+      height: 35px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 35px rgba(0, 82, 204, 0.5);
+      animation: bounce 2s ease-in-out infinite;
+    }
+    
+    .receipt::before { top: -22px; }
+    .receipt::after { bottom: -22px; animation-delay: 0.2s; }
+    
+    .receipt-header {
+      text-align: center;
+      margin-bottom: 50px;
+      border-bottom: 4px solid var(--primary);
+      padding-bottom: 40px;
+      animation: fadeInUp 0.8s ease-out;
+    }
+    
+    .receipt-header h2 {
+      color: var(--primary);
+      margin-bottom: 15px;
+      font-size: 2.8em;
+      font-weight: 1000;
+      letter-spacing: -0.8px;
+    }
+    
+    .receipt-header p {
+      color: #666;
+      font-size: 1.2em;
+      opacity: 0.88;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 25px 0;
+      padding: 18px 0;
+      border-bottom: 1px dotted #ddd;
+      animation: slideInLeft 0.7s ease-out;
+      font-size: 1.12em;
+    }
+    
+    .receipt-label {
+      color: #666;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    
+    .receipt-value {
+      color: var(--primary);
+      font-weight: 1000;
+      font-size: 1.1em;
+      letter-spacing: 0.6px;
+    }
+    
+    .receipt-total {
+      border-top: 4px solid var(--primary);
+      border-bottom: none;
+      margin-top: 40px;
+      padding-top: 32px;
+      font-size: 1.6em;
+      background: linear-gradient(135deg, rgba(0, 82, 204, 0.08) 0%, rgba(0, 210, 255, 0.08) 100%);
+      padding: 32px 28px;
+      border-radius: 20px;
+    }
+    
+    .receipt-actions {
+      display: flex;
+      gap: 25px;
+      justify-content: center;
+      margin-top: 55px;
+      flex-wrap: wrap;
+    }
+    
+    .receipt-actions .btn {
+      flex: 1;
+      min-width: 180px;
+    }
+    
+    .receipt-footer {
+      text-align: center;
+      margin-top: 45px;
+      color: #999;
+      font-size: 1.1em;
+      font-weight: 750;
+      border-top: 1px solid #eee;
+      padding-top: 32px;
+      letter-spacing: 0.6px;
+    }
+    
+    .work-info {
+      margin-top: 20px;
+      font-size: 1.15em;
+      font-weight: 700;
+      color: var(--primary);
+      background: linear-gradient(135deg, rgba(48, 207, 208, 0.15) 0%, rgba(115, 3, 192, 0.15) 100%);
+      border: 2px solid var(--secondary);
+      border-radius: 15px;
+      padding: 18px 25px;
+    }
+    
+    .hidden { display: none !important; }
+    
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 3.2em; }
+      nav { padding: 15px 20px; }
+      nav .nav-company { display: none; }
+      .card { padding: 30px; }
+      .receipt { padding: 40px 20px; }
+      th, td { padding: 14px 10px; font-size: 0.95em; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="mainNav" class="hidden">
+    <div class="logo">
+      <div class="logo-icon">W</div>
+      AttendanceHub
+      <span class="nav-company">by WorkForce</span>
+    </div>
+    <div class="nav-links" id="navLinks"></div>
+    <button class="logout-btn" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i> Sign Out
+    </button>
+  </nav>
+
+  <div id="landingPage">
+    <div class="hero">
+      <div class="subtitle">WorkForce Business Solutions</div>
+      <h1>AttendanceHub</h1>
+      <p>Intelligent workforce management with real-time GPS tracking, biometric verification, and automated payroll processing</p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary" onclick="showPage('employeeLogin')">
+          <i class="fas fa-user-clock"></i> Employee Access
+        </button>
+        <button class="btn btn-secondary" onclick="showPage('adminLogin')">
+          <i class="fas fa-cog"></i> Management
+        </button>
+      </div>
+    </div>
+    
+    <div class="features-section">
+      <h2 class="section-title">Enterprise Features</h2>
+      <div class="features">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-map-pin"></i></div>
+          <h3>Real-Time Tracking</h3>
+          <p>Precision geolocation verification with automated zone management and compliance</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-face-smile"></i></div>
+          <h3>Biometric Security</h3>
+          <p>Advanced photo authentication ensuring employee identity verification always</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-wallet"></i></div>
+          <h3>Smart Payroll</h3>
+          <p>Automated salary calculation based on hourly rates and worked hours</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-chart-pie"></i></div>
+          <h3>AI Analytics</h3>
+          <p>Predictive insights and intelligence dashboards for workforce management</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="employeeLogin" class="hidden">
+    <div class="login-container">
+      <div class="login-card">
+        <h2><i class="fas fa-user-clock"></i> Employee Access</h2>
+        <form onsubmit="employeeLoginSubmit(event)">
+          <div class="form-group">
+            <label><i class="fas fa-id-badge"></i> Employee ID</label>
+            <input type="text" placeholder="Enter your employee ID" required />
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 32px">
+            <i class="fas fa-arrow-right"></i> Access Portal
+          </button>
+          <div style="text-align: center; margin-top: 32px">
+            <a href="#" onclick="showPage('landing'); return false;" style="color: var(--primary); text-decoration: none; font-weight: 800; font-size: 1.1em">
+              Back to Home
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminLogin" class="hidden">
+    <div class="login-container">
+      <div class="login-card">
+        <h2><i class="fas fa-shield-alt"></i> Management Access</h2>
+        <form onsubmit="adminLoginSubmit(event)">
+          <div class="form-group">
+            <label><i class="fas fa-user-shield"></i> Admin ID</label>
+            <input type="text" placeholder="Enter admin ID" required />
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" placeholder="Enter password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 32px">
+            <i class="fas fa-arrow-right"></i> Access Portal
+          </button>
+          <div style="text-align: center; margin-top: 32px">
+            <a href="#" onclick="showPage('landing'); return false;" style="color: var(--primary); text-decoration: none; font-weight: 800; font-size: 1.1em">
+              Back to Home
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="employeeDashboard" class="hidden">
+    <div class="container">
+      <div class="card">
+        <div class="dashboard-header">
+          <div>
+            <h2><i class="fas fa-user-circle"></i> My Dashboard</h2>
+            <p>Rahul Mehra • Employee ID: EMP001 • Department: Sales Operations</p>
+          </div>
+          <div id="currentDateTime" style="text-align: right; color: var(--primary); font-weight: 850; font-size: 1.15em"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3 id="totalHours">0</h3>
+            <p><i class="fas fa-hourglass"></i> Total Hours This Month</p>
+          </div>
+          <div class="stat-card">
+            <h3>? 81.25</h3>
+            <p><i class="fas fa-money-bill"></i> Hourly Rate</p>
+          </div>
+          <div class="stat-card">
+            <h3 id="monthlySalary">?0</h3>
+            <p><i class="fas fa-wallet"></i> Current Month Earnings</p>
+          </div>
+          <div class="stat-card">
+            <h3>100%</h3>
+            <p><i class="fas fa-star"></i> Performance Score</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 45px; font-size: 1.85em; font-weight: 1000">
+          <i class="fas fa-clock"></i> Daily Check-In
+        </h3>
+
+        <div class="attendance-form">
+          <div id="attendanceStatus" class="status-message"></div>
+
+          <div class="form-group">
+            <label><i class="fas fa-camera"></i> Verification Photo</label>
+            <input type="file" accept="image/*" capture="user" id="photoInput" style="padding: 15px; border: 3px dashed var(--primary); border-radius: 16px" />
+          </div>
+
+          <div class="location-display">
+            <span class="location-label"><i class="fas fa-map-marker-alt"></i> Live Coordinates</span>
+            <div class="location-value" id="locationDisplay">Fetching location data</div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 45px">
+            <button class="btn btn-primary" onclick="checkIn()" id="checkInBtn" style="width: 100%; padding: 24px; font-size: 1.15em; font-weight: 850">
+              <i class="fas fa-sign-in-alt"></i> Start Day
+            </button>
+            <button class="btn btn-secondary" onclick="checkOut()" id="checkOutBtn" style="width: 100%; padding: 24px; font-size: 1.15em; font-weight: 850" disabled>
+              <i class="fas fa-sign-out-alt"></i> End Day
+            </button>
+          </div>
+
+          <div id="workInfo" class="work-info hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminDashboard" class="hidden">
+    <div class="container">
+      <div class="card">
+        <div class="dashboard-header">
+          <h2><i class="fas fa-chart-line"></i> Management Console</h2>
+          <button class="btn btn-primary" onclick="alert('Report exported successfully')">
+            <i class="fas fa-download"></i> Export Report
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>156</h3>
+            <p><i class="fas fa-users"></i> Total Workforce</p>
+          </div>
+          <div class="stat-card">
+            <h3>148</h3>
+            <p><i class="fas fa-check-circle"></i> Present Today</p>
+          </div>
+          <div class="stat-card">
+            <h3>?12,010</h3>
+            <p><i class="fas fa-chart-bar"></i> Today Payroll</p>
+          </div>
+          <div class="stat-card">
+            <h3>94.8%</h3>
+            <p><i class="fas fa-trending-up"></i> Attendance Rate</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="color: var(--primary); margin-bottom: 40px; font-size: 1.85em; font-weight: 1000">
+          <i class="fas fa-list"></i> Real-Time Attendance Records
+        </h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th><i class="fas fa-user"></i> Employee</th>
+                <th><i class="fas fa-arrow-right"></i> Check-In</th>
+                <th><i class="fas fa-arrow-left"></i> Check-Out</th>
+                <th><i class="fas fa-hourglass"></i> Hours Worked</th>
+                <th><i class="fas fa-money-bill"></i> Daily Salary</th>
+                <th><i class="fas fa-circle"></i> Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Rahul Mehra</strong></td>
+                <td>09:15 AM</td>
+                <td>06:30 PM</td>
+                <td>9.25 hrs</td>
+                <td>?752.19</td>
+                <td><span class="badge badge-present">Present</span></td>
+              </tr>
+              <tr>
+                <td><strong>Anjali Singh</strong></td>
+                <td>09:05 AM</td>
+                <td>05:45 PM</td>
+                <td>8.67 hrs</td>
+                <td>?704.39</td>
+                <td><span class="badge badge-present">Present</span></td>
+              </tr>
+              <tr>
+                <td><strong>Kunal Rao</strong></td>
+                <td>08:50 AM</td>
+                <td>06:00 PM</td>
+                <td>9.17 hrs</td>
+                <td>?775.28</td>
+                <td><span class="badge badge-present">Present</span></td>
+              </tr>
+              <tr>
+                <td><strong>Priya Sharma</strong></td>
+                <td>10:20 AM</td>
+                <td>07:15 PM</td>
+                <td>8.92 hrs</td>
+                <td>?725.70</td>
+                <td><span class="badge badge-present">Present</span></td>
+              </tr>
+              <tr>
+                <td><strong>Vikram Desai</strong></td>
+                <td>09:30 AM</td>
+                <td>In Progress</td>
+                <td>--</td>
+                <td>--</td>
+                <td><span class="badge badge-present">Present</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="payrollManagement" class="hidden">
+    <div class="container">
+      <div class="card">
+        <div class="dashboard-header">
+          <h2><i class="fas fa-credit-card"></i> Payroll Management</h2>
+          <button class="btn btn-primary" onclick="alert('Payroll processed successfully')">
+            <i class="fas fa-cog"></i> Process Payroll
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th><i class="fas fa-user"></i> Employee</th>
+                <th><i class="fas fa-calendar"></i> Period</th>
+                <th><i class="fas fa-hourglass"></i> Total Hours</th>
+                <th><i class="fas fa-rupee-sign"></i> Hourly Rate</th>
+                <th><i class="fas fa-wallet"></i> Total Salary</th>
+                <th><i class="fas fa-info-circle"></i> Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Rahul Mehra</strong></td>
+                <td>November 2025</td>
+                <td>176 hrs</td>
+                <td>? 81.25</td>
+                <td><strong>? 14,300</strong></td>
+                <td><span class="badge badge-paid">Paid</span></td>
+              </tr>
+              <tr>
+                <td><strong>Anjali Singh</strong></td>
+                <td>November 2025</td>
+                <td>152 hrs</td>
+                <td>? 75</td>
+                <td><strong>? 11,400</strong></td>
+                <td><span class="badge badge-pending">Processing</span></td>
+              </tr>
+              <tr>
+                <td><strong>Kunal Rao</strong></td>
+                <td>November 2025</td>
+                <td>200 hrs</td>
+                <td>? 68.75</td>
+                <td><strong>? 13,750</strong></td>
+                <td><span class="badge badge-paid">Paid</span></td>
+              </tr>
+              <tr>
+                <td><strong>Priya Sharma</strong></td>
+                <td>November 2025</td>
+                <td>160 hrs</td>
+                <td>? 62.50</td>
+                <td><strong>? 10,000</strong></td>
+                <td><span class="badge badge-pending">Processing</span></td>
+              </tr>
+              <tr>
+                <td><strong>Vikram Desai</strong></td>
+                <td>November 2025</td>
+                <td>184 hrs</td>
+                <td>? 87.50</td>
+                <td><strong>? 16,100</strong></td>
+                <td><span class="badge badge-paid">Paid</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="salaryReceipt" class="hidden">
+    <div class="container">
+      <div class="receipt">
+        <div class="receipt-header">
+          <h2><i class="fas fa-receipt"></i> Salary Statement</h2>
+          <p>AttendanceHub Portal by WorkForce · November 2025</p>
+        </div>
+
+        <div class="receipt-row">
+          <span class="receipt-label"><i class="fas fa-user"></i> Employee</span>
+          <span class="receipt-value">Rahul Mehra</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label"><i class="fas fa-id-card"></i> Employee ID</span>
+          <span class="receipt-value">EMP001</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label"><i class="fas fa-calendar"></i> Period</span>
+          <span class="receipt-value">November 2025</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label"><i class="fas fa-hourglass"></i> Total Hours Worked</span>
+          <span class="receipt-value">176 Hours</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label"><i class="fas fa-rupee-sign"></i> Hourly Rate</span>
+          <span class="receipt-value">? 81.25</span>
+        </div>
+
+        <div class="receipt-row receipt-total">
+          <span class="receipt-label"><i class="fas fa-wallet"></i> Total Credited</span>
+          <span class="receipt-value">? 14,300</span>
+        </div>
+
+        <div class="receipt-actions">
+          <button class="btn btn-primary" onclick="window.print()">
+            <i class="fas fa-print"></i> Print
+          </button>
+          <button class="btn btn-secondary" onclick="alert('Statement downloaded successfully')">
+            <i class="fas fa-download"></i> Download
+          </button>
+        </div>
+
+        <div class="receipt-footer">
+          Secure Document Generated on November 05, 2025
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const currentUser = { role: null, name: "" };
+    let checkInTime = null;
+    let totalMonthlyHours = 176;
+    const hourlyRate = 81.25;
+
+    function showPage(page) {
+      document.querySelectorAll("body > div").forEach((div) => div.classList.add("hidden"));
+      const nav = document.getElementById("mainNav");
+      const navLinks = document.getElementById("navLinks");
+
+      switch (page) {
+        case "landing":
+          document.getElementById("landingPage").classList.remove("hidden");
+          nav.classList.add("hidden");
+          break;
+        case "employeeLogin":
+          document.getElementById("employeeLogin").classList.remove("hidden");
+          nav.classList.add("hidden");
+          break;
+        case "adminLogin":
+          document.getElementById("adminLogin").classList.remove("hidden");
+          nav.classList.add("hidden");
+          break;
+        case "employeeDashboard":
+          document.getElementById("employeeDashboard").classList.remove("hidden");
+          nav.classList.remove("hidden");
+          navLinks.innerHTML = `
+            <a href="#" onclick="showPage('employeeDashboard');return false;"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="#" onclick="showPage('salaryReceipt');return false;"><i class="fas fa-receipt"></i> Statement</a>
+          `;
+          updateDateTime();
+          getLocation();
+          resetWorkInfo();
+          updateEmployeeDashboard();
+          break;
+        case "adminDashboard":
+          document.getElementById("adminDashboard").classList.remove("hidden");
+          nav.classList.remove("hidden");
+          navLinks.innerHTML = `
+            <a href="#" onclick="showPage('adminDashboard');return false;"><i class="fas fa-home"></i> Console</a>
+            <a href="#" onclick="showPage('payrollManagement');return false;"><i class="fas fa-credit-card"></i> Payroll</a>
+          `;
+          break;
+        case "payrollManagement":
+          document.getElementById("payrollManagement").classList.remove("hidden");
+          nav.classList.remove("hidden");
+          navLinks.innerHTML = `
+            <a href="#" onclick="showPage('adminDashboard');return false;"><i class="fas fa-home"></i> Console</a>
+            <a href="#" onclick="showPage('payrollManagement');return false;"><i class="fas fa-credit-card"></i> Payroll</a>
+          `;
+          break;
+        case "salaryReceipt":
+          document.getElementById("salaryReceipt").classList.remove("hidden");
+          nav.classList.remove("hidden");
+          navLinks.innerHTML = `
+            <a href="#" onclick="showPage('employeeDashboard');return false;"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="#" onclick="showPage('salaryReceipt');return false;"><i class="fas fa-receipt"></i> Statement</a>
+          `;
+          break;
+      }
+    }
+
+    function employeeLoginSubmit(e) {
+      e.preventDefault();
+      currentUser.role = "employee";
+      currentUser.name = "Rahul Mehra";
+      showPage("employeeDashboard");
+    }
+
+    function adminLoginSubmit(e) {
+      e.preventDefault();
+      currentUser.role = "admin";
+      showPage("adminDashboard");
+    }
+
+    function logout() {
+      currentUser.role = null;
+      currentUser.name = "";
+      showPage("landing");
+    }
+
+    function updateDateTime() {
+      const now = new Date();
+      const options = {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      };
+      document.getElementById("currentDateTime").textContent = now.toLocaleDateString(
+        "en-US",
+        options
+      );
+    }
+
+    function getLocation() {
+      const locationDisplay = document.getElementById("locationDisplay");
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const lat = position.coords.latitude.toFixed(5);
+            const lon = position.coords.longitude.toFixed(5);
+            locationDisplay.textContent = `Lat: ${lat}, Lon: ${lon}`;
+          },
+          (error) => {
+            locationDisplay.textContent = "Location data unavailable";
+          }
+        );
+      } else {
+        locationDisplay.textContent = "Geolocation unavailable";
+      }
+    }
+
+    function checkIn() {
+      const status = document.getElementById("attendanceStatus");
+      const photo = document.getElementById("photoInput").files.length;
+      if (photo === 0) {
+        status.textContent = "Verification photo required before check-in";
+        status.classList.remove("status-success");
+        status.classList.add("status-error");
+        status.style.display = "block";
+      } else {
+        checkInTime = new Date();
+        status.textContent = "Successfully checked in at " + checkInTime.toLocaleTimeString() + ". Have a productive day.";
+        status.classList.remove("status-error");
+        status.classList.add("status-success");
+        status.style.display = "block";
+        document.getElementById("checkOutBtn").disabled = false;
+        document.getElementById("checkInBtn").disabled = true;
+        resetWorkInfo();
+      }
+      setTimeout(() => (status.style.display = "none"), 4500);
+    }
+
+    function checkOut() {
+      const status = document.getElementById("attendanceStatus");
+      if (!checkInTime) {
+        status.textContent = "You must check in before checking out";
+        status.classList.remove("status-success");
+        status.classList.add("status-error");
+        status.style.display = "block";
+        setTimeout(() => (status.style.display = "none"), 4500);
+        return;
+      }
+      const checkOutTime = new Date();
+      const diffMs = checkOutTime - checkInTime;
+      const diffHrs = diffMs / (1000 * 60 * 60);
+      const workingHours = diffHrs.toFixed(2);
+      const salaryEarned = (hourlyRate * diffHrs).toFixed(2);
+
+      totalMonthlyHours += parseFloat(workingHours);
+
+      let infoDiv = document.getElementById("workInfo");
+      infoDiv.innerHTML = `
+        <strong>Check-In Time:</strong> ${checkInTime.toLocaleTimeString()}<br/>
+        <strong>Check-Out Time:</strong> ${checkOutTime.toLocaleTimeString()}<br/>
+        <strong>Working Hours Today:</strong> ${workingHours} hours<br/>
+        <strong>Hourly Rate:</strong> ?${hourlyRate}<br/>
+        <strong>Salary Earned Today:</strong> ?${salaryEarned}
+      `;
+      infoDiv.classList.remove("hidden");
+
+      status.textContent = "Successfully checked out at " + checkOutTime.toLocaleTimeString() + ". Great work today.";
+      status.classList.remove("status-error");
+      status.classList.add("status-success");
+      status.style.display = "block";
+
+      document.getElementById("checkInBtn").disabled = false;
+      document.getElementById("checkOutBtn").disabled = true;
+
+      checkInTime = null;
+
+      setTimeout(() => (status.style.display = "none"), 5000);
+    }
+
+    function resetWorkInfo() {
+      let infoDiv = document.getElementById("workInfo");
+      infoDiv.classList.add("hidden");
+      infoDiv.innerHTML = "";
+    }
+
+    function updateEmployeeDashboard() {
+      const monthlySalary = (totalMonthlyHours * hourlyRate).toFixed(2);
+      document.getElementById("totalHours").textContent = totalMonthlyHours.toFixed(2);
+      document.getElementById("monthlySalary").textContent = "?" + monthlySalary;
+    }
+
+    showPage("landing");
+  </script>
+</body>
+</html>
+
